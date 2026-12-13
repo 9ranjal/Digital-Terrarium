@@ -11,6 +11,6 @@ A few links to explore:
 - [Coding and other Projects](/projects/)
 - [Creative Writing](/writing/)
 - [Training and Race Reports](/training/)
-- Record of [Music](/music/), [Books](/books/), and [Movies](/movies/)
+- Record of [Music](/music/), [Books](/books/), and [Media](/media/)
 
 For how I use AI in my writing, please see [this post]({% link _posts/Miscellaneous/2024-01-01-how-i-use-ai.markdown %}).

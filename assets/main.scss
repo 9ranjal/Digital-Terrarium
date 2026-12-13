@@ -542,12 +542,12 @@ hr {
 }
 
 /* -----------------------------
-   Books / Music / Movies: personal database (cards)
+   Books / Music / Media: personal database (cards)
    ----------------------------- */
 
 .page-books .section-label,
 .page-music .section-label,
-.page-movies .section-label {
+.page-media .section-label {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -558,7 +558,7 @@ hr {
 
 .page-books .section-label:first-of-type,
 .page-music .section-label:first-of-type,
-.page-movies .section-label:first-of-type {
+.page-media .section-label:first-of-type {
   margin-top: 1.5rem;
 }
 
@@ -1268,10 +1268,10 @@ $light-code-bg: #F2F0E5;
   color: $light-hover;
 }
 
-/* Books / Music / Movies */
+/* Books / Music / Media */
 [data-theme="light"] .page-books .section-label,
 [data-theme="light"] .page-music .section-label,
-[data-theme="light"] .page-movies .section-label {
+[data-theme="light"] .page-media .section-label {
   color: rgba($light-fg, 0.68);
 }
 

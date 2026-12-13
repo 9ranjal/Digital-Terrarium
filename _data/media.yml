@@ -1,7 +1,14 @@
-# Movies — year_group: "2026"
-# Covers: run ruby scripts/fetch_movie_covers.rb to fill missing (uses TMDB API)
+# Media (movies and TV) — year_group: "2026"
+# Covers: run make media (scripts/fetch_media_covers.rb) to fill missing (uses TMDB API)
 
 # ——— 2026 ———
+
+- title: "Warrior"
+  year: 2019
+  rating: "3.75/5"
+  cover: "https://image.tmdb.org/t/p/w500/u5pzZuQaR7IrYSXf4uhBcqB4EQG.jpg"
+  year_group: "2026"
+  review: Deliciously pulpy.
 
 - title: "You Can See Everything"
   year: 2026

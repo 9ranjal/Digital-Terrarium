@@ -1,11 +1,12 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Fetch movie poster URLs from TMDB and write them into _data/movies.yml.
+# Fetch movie and TV poster URLs from TMDB and write them into _data/media.yml.
+# Movies are searched first; if TMDB has no movie match, TV shows are searched.
 #
 # Usage:
-#   TMDB_API_KEY=your_key ruby scripts/fetch_movie_covers.rb
-#   REFRESH=1 TMDB_API_KEY=your_key ruby scripts/fetch_movie_covers.rb   # refetch all
+#   TMDB_API_KEY=your_key ruby scripts/fetch_media_covers.rb
+#   REFRESH=1 TMDB_API_KEY=your_key ruby scripts/fetch_media_covers.rb   # refetch all
 #
 # Requires a free API key from https://www.themoviedb.org/settings/api
 
@@ -13,29 +14,35 @@ require "net/http"
 require "uri"
 require "json"
 
-MOVIES_PATH = File.expand_path("../_data/movies.yml", __dir__)
+MEDIA_PATH  = File.expand_path("../_data/media.yml", __dir__)
 API_KEY     = ENV["TMDB_API_KEY"] || "5f2b19b28c5626c2b197ea35612aed1a"
 REFRESH     = ENV["REFRESH"] == "1"
 BASE_IMG    = "https://image.tmdb.org/t/p/w500"
 
 abort "Missing TMDB_API_KEY env var and no default key" if API_KEY.to_s.empty?
 
-def fetch_poster(title, year = nil)
+# Search one TMDB endpoint ("movie" or "tv") and return a poster URL, or nil.
+def search_poster(kind, title, year = nil)
   params = { "api_key" => API_KEY, "query" => title }
-  params["year"] = year.to_s if year
-  uri = URI("https://api.themoviedb.org/3/search/movie?#{URI.encode_www_form(params)}")
+  if year
+    params[kind == "tv" ? "first_air_date_year" : "year"] = year.to_s
+  end
+  uri = URI("https://api.themoviedb.org/3/search/#{kind}?#{URI.encode_www_form(params)}")
   res = Net::HTTP.get_response(uri)
   return nil unless res.is_a?(Net::HTTPSuccess)
 
-  data = JSON.parse(res.body)
-  poster = data.dig("results", 0, "poster_path")
+  poster = JSON.parse(res.body).dig("results", 0, "poster_path")
   poster ? "#{BASE_IMG}#{poster}" : nil
+end
+
+def fetch_poster(title, year = nil)
+  search_poster("movie", title, year) || search_poster("tv", title, year)
 rescue StandardError => e
   warn "  ⚠ #{title}: #{e.message}"
   nil
 end
 
-content = File.read(MOVIES_PATH, encoding: "UTF-8")
+content = File.read(MEDIA_PATH, encoding: "UTF-8")
 blocks  = content.split(/^(?=- title:)/)
 
 new_blocks = blocks.map do |block|
@@ -70,5 +77,5 @@ new_blocks = blocks.map do |block|
 end
 
 output = new_blocks.map { |b| b.sub(/\n+\z/, "\n") }.join("\n")
-File.write(MOVIES_PATH, output, encoding: "UTF-8")
-puts "\nDone — #{MOVIES_PATH} updated."
+File.write(MEDIA_PATH, output, encoding: "UTF-8")
+puts "\nDone — #{MEDIA_PATH} updated."

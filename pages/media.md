@@ -1,6 +1,6 @@
 ---
-layout: movies
-title: Movies
-permalink: /movies/
+layout: media
+title: Media
+permalink: /media/
 ---
 
