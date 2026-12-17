@@ -1,4 +1,4 @@
-.PHONY: serve build clean install covers books movies music refresh-books refresh-movies refresh-music
+.PHONY: serve build clean install covers books media music refresh-books refresh-media refresh-music
 
 # Default: run local dev server
 serve:
@@ -35,21 +35,21 @@ serve-port:
 books:
 	ruby scripts/fetch_book_covers.rb
 
-movies:
-	ruby scripts/fetch_movie_covers.rb
+media:
+	ruby scripts/fetch_media_covers.rb
 
 music:
 	ruby scripts/fetch_music_covers.rb
 
 # Fetch all covers
-covers: books movies music
+covers: books media music
 
 # Refetch all covers (overwrite existing)
 refresh-books:
 	REFRESH=1 ruby scripts/fetch_book_covers.rb
 
-refresh-movies:
-	REFRESH=1 ruby scripts/fetch_movie_covers.rb
+refresh-media:
+	REFRESH=1 ruby scripts/fetch_media_covers.rb
 
 refresh-music:
 	REFRESH=1 ruby scripts/fetch_music_covers.rb
