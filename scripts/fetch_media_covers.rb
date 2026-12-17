@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Fetch movie and TV poster URLs from TMDB and write them into _data/media.yml.
-# Movies are searched first; if TMDB has no movie match, TV shows are searched.
+# Movies are searched first; entries with `type: tv` search TV first.
 #
 # Usage:
 #   TMDB_API_KEY=your_key ruby scripts/fetch_media_covers.rb
@@ -35,8 +35,15 @@ def search_poster(kind, title, year = nil)
   poster ? "#{BASE_IMG}#{poster}" : nil
 end
 
-def fetch_poster(title, year = nil)
-  search_poster("movie", title, year) || search_poster("tv", title, year)
+# Entries marked `type: tv` search TV first; everything else searches movies first.
+# Either kind is tried, so an entry falls back to the other when the first has no match.
+def fetch_poster(title, year = nil, type = "movie")
+  kinds = type == "tv" ? %w[tv movie] : %w[movie tv]
+  kinds.each do |kind|
+    url = search_poster(kind, title, year)
+    return url if url
+  end
+  nil
 rescue StandardError => e
   warn "  ⚠ #{title}: #{e.message}"
   nil
@@ -50,6 +57,7 @@ new_blocks = blocks.map do |block|
 
   title = block[/title:\s*"(.+?)"/, 1]
   year  = block[/year:\s*(\d+)/, 1]
+  type  = block[/^\s*type:\s*(\w+)/, 1] || "movie"
   has_cover = block =~ /cover:\s*"[^"]+"/
 
   if has_cover && !REFRESH
@@ -58,7 +66,7 @@ new_blocks = blocks.map do |block|
   end
 
   puts "⟳ #{title} …"
-  url = fetch_poster(title, year)
+  url = fetch_poster(title, year, type)
 
   if url
     puts "  → #{url}"
