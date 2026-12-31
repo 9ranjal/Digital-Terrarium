@@ -377,82 +377,19 @@ hr {
   color: $hover;
 }
 
-/* Recent carousel: one slide per category */
-.home .recent-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
+/* Recent: articles share one grid cell, so the height stays put as they cycle */
+.home .recent-articles {
+  display: grid;
 }
 
-.home .recent-header .section-label {
-  font-size: 1.25rem;
-  color: rgba($fg, 0.82);
-  margin: 0;
-}
-
-.home .recent-controls {
-  display: flex;
-  gap: 4px;
-}
-
-.home .recent-controls[hidden] {
-  display: none;
-}
-
-.home .recent-arrow {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-  font: inherit;
-  line-height: 1;
-  opacity: 0.6;
-  cursor: pointer;
-}
-
-.home .recent-arrow:hover {
-  color: $hover;
-  opacity: 1;
-}
-
-.home .recent-arrow:focus-visible {
-  outline: 1.5px solid currentColor;
-  opacity: 1;
-}
-
-.home .recent-track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.home .recent-track::-webkit-scrollbar {
-  display: none;
-}
-
-.home .recent-slide {
-  flex: 0 0 100%;
+.home .recent-article {
+  grid-area: 1 / 1;
   min-width: 0;
-  box-sizing: border-box;
-  scroll-snap-align: start;
 }
 
-.home .recent-category {
-  display: inline-block;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-  color: inherit;
-  opacity: 0.65;
-}
-
-.home .recent-category:hover {
-  color: $hover;
-  opacity: 1;
+.home .recent-article[hidden] {
+  display: block;
+  visibility: hidden;
 }
 
 /* Topics / tags */

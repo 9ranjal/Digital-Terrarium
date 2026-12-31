@@ -6,18 +6,16 @@ layout: default
 
   {% assign chronological_posts = site.posts | sort: "date" | reverse %}
 
-  <!-- Recent: newest post from each category, as an auto-advancing carousel.
+  <!-- Recent: one article at a time, cycling through the newest post from each category.
        Set exclude_recent: true in a post's front matter to skip it. -->
   {% assign seen_categories = "" | split: "" %}
-  {% capture recent_slides %}
+  {% capture recent_articles %}
   {% for post in chronological_posts %}
     {% assign post_category = post.categories | first %}
     {% unless post_category == nil or post.exclude_recent or seen_categories contains post_category %}
-      {% assign seen_categories = seen_categories | push: post_category %}
       {% assign first_paragraph = post.content | split: "<p>" | slice: 1, 1 | first | split: "</p>" | first %}
       {% assign excerpt_text = first_paragraph | strip_html | normalize_whitespace | split: "." | first | append: "." | truncate: 160 %}
-      <div class="recent-slide">
-        <a class="recent-category" href="{{ post_category | slugify | prepend: '/' | append: '/' | relative_url }}">{{ post_category | capitalize }}</a>
+      <div class="recent-article"{% if seen_categories.size > 0 %} hidden{% endif %}>
         <ul class="post-list">
           <li>
             <span class="post-meta">{{ post.date | date: "%B %-d, %Y" }}</span>
@@ -29,21 +27,16 @@ layout: default
           <a class="latest-readmore" href="{{ post.url | relative_url }}">Keep reading →</a>
         </p>
       </div>
+      {% assign seen_categories = seen_categories | push: post_category %}
     {% endunless %}
   {% endfor %}
   {% endcapture %}
 
   {% if seen_categories.size > 0 %}
   <section class="post-section recent" id="recent">
-    <div class="recent-header">
-      <div class="section-label">Recent</div>
-      <div class="recent-controls" hidden>
-        <button type="button" class="recent-arrow" data-step="-1" aria-label="Previous category">←</button>
-        <button type="button" class="recent-arrow" data-step="1" aria-label="Next category">→</button>
-      </div>
-    </div>
-    <div class="recent-track">
-      {{ recent_slides }}
+    <div class="section-label">Recent</div>
+    <div class="recent-articles">
+      {{ recent_articles }}
     </div>
   </section>
   {% endif %}
@@ -179,46 +172,34 @@ layout: default
   (function() {
     var section = document.getElementById('recent');
     if (!section) return;
-    var track = section.querySelector('.recent-track');
-    var count = track.children.length;
-    if (count < 2) return;
+    var articles = section.querySelectorAll('.recent-article');
+    if (articles.length < 2 || !articles[0].animate) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     var INTERVAL = 6000;
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var current = 0;
     var hovered = false;
-    var timer = null;
-
-    function step(delta) {
-      var current = Math.round(track.scrollLeft / track.clientWidth);
-      var next = (current + delta + count) % count;
-      track.scrollTo({
-        left: next * track.clientWidth,
-        behavior: reduceMotion.matches ? 'auto' : 'smooth'
-      });
-    }
-
-    // Once the reader takes over, stop advancing for good.
-    function stop() {
-      clearInterval(timer);
-    }
-
-    section.querySelector('.recent-controls').hidden = false;
-    section.querySelectorAll('.recent-arrow').forEach(function(button) {
-      button.addEventListener('click', function() {
-        stop();
-        step(Number(button.dataset.step));
-      });
-    });
 
     section.addEventListener('mouseenter', function() { hovered = true; });
     section.addEventListener('mouseleave', function() { hovered = false; });
-    ['touchstart', 'wheel'].forEach(function(name) {
-      track.addEventListener(name, stop, { passive: true });
-    });
 
-    timer = setInterval(function() {
-      if (hovered || document.hidden || reduceMotion.matches || section.contains(document.activeElement)) return;
-      step(1);
+    setInterval(function() {
+      // Don't move the article while someone is reading or tabbing through it.
+      if (hovered || document.hidden || section.contains(document.activeElement)) return;
+      var outgoing = articles[current];
+      current = (current + 1) % articles.length;
+      var incoming = articles[current];
+      outgoing.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-16px)' }],
+        { duration: 350, easing: 'ease-in' }
+      ).onfinish = function() {
+        outgoing.hidden = true;
+        incoming.hidden = false;
+        incoming.animate(
+          [{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 450, easing: 'ease-out' }
+        );
+      };
     }, INTERVAL);
   })();
 </script>
