@@ -5,32 +5,46 @@ layout: default
 <div class="home">
 
   {% assign chronological_posts = site.posts | sort: "date" | reverse %}
-  {% assign latest_post = nil %}
+
+  <!-- Recent: newest post from each category, as an auto-advancing carousel.
+       Set exclude_recent: true in a post's front matter to skip it. -->
+  {% assign seen_categories = "" | split: "" %}
+  {% capture recent_slides %}
   {% for post in chronological_posts %}
-    {% unless latest_post %}
-      {% unless post.tags contains 'running' or post.tags contains 'races' or post.tags contains 'cycling' or post.tags contains 'mountaineering' or post.exclude_recent %}
-        {% assign latest_post = post %}
-      {% endunless %}
+    {% assign post_category = post.categories | first %}
+    {% unless post_category == nil or post.exclude_recent or seen_categories contains post_category %}
+      {% assign seen_categories = seen_categories | push: post_category %}
+      {% assign first_paragraph = post.content | split: "<p>" | slice: 1, 1 | first | split: "</p>" | first %}
+      {% assign excerpt_text = first_paragraph | strip_html | normalize_whitespace | split: "." | first | append: "." | truncate: 160 %}
+      <div class="recent-slide">
+        <a class="recent-category" href="{{ post_category | slugify | prepend: '/' | append: '/' | relative_url }}">{{ post_category | capitalize }}</a>
+        <ul class="post-list">
+          <li>
+            <span class="post-meta">{{ post.date | date: "%B %-d, %Y" }}</span>
+            <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+          </li>
+        </ul>
+        <p class="latest-excerpt">
+          {% if first_paragraph %}{{ excerpt_text }}{% endif %}
+          <a class="latest-readmore" href="{{ post.url | relative_url }}">Keep reading →</a>
+        </p>
+      </div>
     {% endunless %}
   {% endfor %}
+  {% endcapture %}
 
-  <!-- Recent (minimal: latest post + short excerpt) -->
-  {% if latest_post %}
-  <section class="post-section recent">
-    <div class="section-label">Recent</div>
-    <ul class="post-list">
-      <li>
-        <span class="post-meta">{{ latest_post.date | date: "%B %-d, %Y" }}</span>
-        <a class="post-link" href="{{ latest_post.url | relative_url }}">{{ latest_post.title | escape }}</a>
-      </li>
-    </ul>
-    {% assign excerpt_text = latest_post.content | strip_html | normalize_whitespace | split: "." | first | append: "." | truncate: 160 %}
-    {% if excerpt_text and excerpt_text != "" %}
-    <p class="latest-excerpt">
-      {{ excerpt_text }}
-      <a class="latest-readmore" href="{{ latest_post.url | relative_url }}">Keep reading →</a>
-    </p>
-    {% endif %}
+  {% if seen_categories.size > 0 %}
+  <section class="post-section recent" id="recent">
+    <div class="recent-header">
+      <div class="section-label">Recent</div>
+      <div class="recent-controls" hidden>
+        <button type="button" class="recent-arrow" data-step="-1" aria-label="Previous category">←</button>
+        <button type="button" class="recent-arrow" data-step="1" aria-label="Next category">→</button>
+      </div>
+    </div>
+    <div class="recent-track">
+      {{ recent_slides }}
+    </div>
   </section>
   {% endif %}
 
@@ -160,3 +174,51 @@ layout: default
   </section>
 
 </div>
+
+<script>
+  (function() {
+    var section = document.getElementById('recent');
+    if (!section) return;
+    var track = section.querySelector('.recent-track');
+    var count = track.children.length;
+    if (count < 2) return;
+
+    var INTERVAL = 6000;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var hovered = false;
+    var timer = null;
+
+    function step(delta) {
+      var current = Math.round(track.scrollLeft / track.clientWidth);
+      var next = (current + delta + count) % count;
+      track.scrollTo({
+        left: next * track.clientWidth,
+        behavior: reduceMotion.matches ? 'auto' : 'smooth'
+      });
+    }
+
+    // Once the reader takes over, stop advancing for good.
+    function stop() {
+      clearInterval(timer);
+    }
+
+    section.querySelector('.recent-controls').hidden = false;
+    section.querySelectorAll('.recent-arrow').forEach(function(button) {
+      button.addEventListener('click', function() {
+        stop();
+        step(Number(button.dataset.step));
+      });
+    });
+
+    section.addEventListener('mouseenter', function() { hovered = true; });
+    section.addEventListener('mouseleave', function() { hovered = false; });
+    ['touchstart', 'wheel'].forEach(function(name) {
+      track.addEventListener(name, stop, { passive: true });
+    });
+
+    timer = setInterval(function() {
+      if (hovered || document.hidden || reduceMotion.matches || section.contains(document.activeElement)) return;
+      step(1);
+    }, INTERVAL);
+  })();
+</script>
