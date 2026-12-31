@@ -10,6 +10,13 @@
   status: "read"
   year_group: "2026"
 
+- title: "The Vegetarian"
+  author: "Han Kang"
+  cover: "https://covers.openlibrary.org/b/id/7412625-M.jpg"
+  year: 2007
+  status: "read"
+  year_group: "2026"
+
 - title: "Into Thin Air"
   author: "Jon Krakauer"
   cover: "https://covers.openlibrary.org/b/id/241603-M.jpg"
